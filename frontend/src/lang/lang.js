@@ -52,6 +52,12 @@ import {mk} from "./packages/mk.js";
 import {ro} from "./packages/ro.js";
 import {sq} from "./packages/sq.js";
 import {bg} from "./packages/bg.js";
+import {cs} from "./packages/cs.js";
+import {id} from "./packages/id.js";
+import {nl} from "./packages/nl.js";
+import {sk} from "./packages/sk.js";
+import {sw} from "./packages/sw.js";
+import {sl} from "./packages/sl.js";
 export function getText(label) {
     return label ?? "";
 }
@@ -114,6 +120,12 @@ export function init() {
         case 'ro': return ro;
         case 'sq': return sq;
         case 'bg': return bg;
+        case 'cs': return cs;
+        case 'id': return id;
+        case 'nl': return nl;
+        case 'sk': return sk;
+        case 'sw': return sw;
+        case 'sl': return sl;
         default: return en;
     }
 }
@@ -175,6 +187,12 @@ export const languageOptions = [
     { name: 'Română', flag: '/flags/ro.svg', value: 'ro' },
     { name: 'Shqip', flag: '/flags/sq.svg', value: 'sq' },
     { name: 'Български', flag: '/flags/bg.svg', value: 'bg' },
+    { name: 'Čeština', flag: '/flags/cs.svg', value: 'cs' },
+    { name: 'Bahasa Indonesia', flag: '/flags/id.svg', value: 'id' },
+    { name: 'Nederlands', flag: '/flags/nl.svg', value: 'nl' },
+    { name: 'Slovenčina', flag: '/flags/sk.svg', value: 'sk' },
+    { name: 'Kiswahili', flag: '/flags/sw.svg', value: 'sw' },
+    { name: 'Slovenščina', flag: '/flags/sl.svg', value: 'sl' },
 ];
 
 export function getLabel(label) {
