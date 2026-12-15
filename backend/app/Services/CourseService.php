@@ -203,9 +203,9 @@ class CourseService
     public function status() : array
     {
         $user = AuthHelper::user();
-        $allWordsAmount = count($this->wordTranslationRepository->getByTargetLanguageIdAndBaseLanguageId($user->base_language_id, $user->target_language_id));
-        $amountLearnedWords = count($this->courseRepository->getCoursesByStatus($user->id, [StatusWordDictionary::LEARNED]));
-        $amountLearningWords = count($this->courseRepository->getRepeatWords($user->id));
+        $allWordsAmount = $this->wordTranslationRepository->countByTargetLanguageIdAndBaseLanguageId($user->base_language_id, $user->target_language_id);
+        $amountLearnedWords = $this->courseRepository->countCoursesByStatus($user->id, [StatusWordDictionary::LEARNED]);
+        $amountLearningWords = $this->courseRepository->countRepeatWords($user->id);
         if($amountLearnedWords === $allWordsAmount) {
             return [
                 'language' => $user->targetLanguage->code,
@@ -213,7 +213,7 @@ class CourseService
             ];
         }
         else {
-            if ($amountLearningWords === 0 && $allWordsAmount === count($this->courseRepository->getCoursesByStatus($user->id, [StatusWordDictionary::LEARNED, StatusWordDictionary::LEARNING]))) {
+            if ($amountLearningWords === 0 && $allWordsAmount === $this->courseRepository->countCoursesByStatus($user->id, [StatusWordDictionary::LEARNED, StatusWordDictionary::LEARNING])) {
                 return [
                     'language' => $user->targetLanguage->code,
                     'training' => StatusWordDictionary::LEARNING,

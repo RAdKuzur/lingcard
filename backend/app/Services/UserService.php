@@ -32,13 +32,13 @@ class UserService
     {
         $user = AuthHelper::user();
         $courses = $this->courseRepository->getCoursesByStatus($user->id, [StatusWordDictionary::LEARNING, StatusWordDictionary::LEARNED]);
-        $wordTranslations = $this->wordTranslationRepository->getNewWords($user->base_language_id, $user->target_language_id, array_column($courses->toArray(), 'word_translation_id'));
+        $countWordTranslations = $this->wordTranslationRepository->countNewWords($user->base_language_id, $user->target_language_id, array_column($courses->toArray(), 'word_translation_id'));
         return (new ProfileDTO(
             username: $user->name,
             role: RoleDictionary::get($user->role),
             baseLanguageId: $user->base_language_id,
             targetLanguageId: $user->target_language_id,
-            noneWords: count($wordTranslations),
+            noneWords: $countWordTranslations,
             learningWords: $this->courseRepository->countUserStats($user->id, StatusWordDictionary::LEARNING),
             learnedWords: $this->courseRepository->countUserStats($user->id, StatusWordDictionary::LEARNED),
         ))->toArray();

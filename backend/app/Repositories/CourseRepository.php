@@ -88,6 +88,13 @@ class CourseRepository implements CourseRepositoryInterface
             ->where('last_time_repeated', '<', now())
             ->get();
     }
+    public function countRepeatWords($userId) {
+        return DB::table('courses')
+            ->where('user_id', $userId)
+            ->where('status', StatusWordDictionary::LEARNING)
+            ->where('last_time_repeated', '<', now())
+            ->count();
+    }
     public function getCourseByWordTranslationIdAndUserId($wordTranslationId, $userId)
     {
         return Course::where(['word_translation_id' => $wordTranslationId, 'user_id' => $userId])->first();
@@ -95,5 +102,9 @@ class CourseRepository implements CourseRepositoryInterface
     public function getCoursesByStatus($userId, $statuses)
     {
         return Course::where(['user_id' => $userId])->whereIn('status', $statuses)->get();
+    }
+    public function countCoursesByStatus($userId, $statuses)
+    {
+        return Course::where(['user_id' => $userId])->whereIn('status', $statuses)->count();
     }
 }

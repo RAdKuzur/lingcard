@@ -12,6 +12,8 @@ interface CourseRepositoryInterface extends BaseRepositoryInterface
     public function deleteProgress($userId);
     public function deleteWordProgress($courseId);
     public function getRepeatWords($userId);
+    public function countRepeatWords($userId);
     public function getCoursesByStatus($userId, array $statuses);
+    public function countCoursesByStatus($userId, array $statuses);
     public function getCourseByWordTranslationIdAndUserId($wordTranslationId, $userId);
 }

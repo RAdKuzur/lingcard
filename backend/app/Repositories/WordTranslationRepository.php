@@ -74,6 +74,17 @@ class WordTranslationRepository implements WordTranslationRepositoryInterface
             ->get();
     }
 
+    public function countNewWords($baseLanguageId, $targetLanguageId, array $exceptId = [])
+    {
+        return WordTranslation::with('word')
+            ->join('words', 'word_translations.word_id', '=', 'words.id')
+            ->where('word_translations.target_language_id', $baseLanguageId)
+            ->where('words.language_id', $targetLanguageId)
+            ->whereNotIn('words.id', $exceptId)
+            ->select('word_translations.*')
+            ->count();
+    }
+
     public function getSearchNewWords($baseLanguageId, $targetLanguageId, array $exceptId = [], $page = 1, $limit = 10, $search = '')
     {
         return WordTranslation::with('word')
