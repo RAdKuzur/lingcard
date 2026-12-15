@@ -58,6 +58,7 @@ import {nl} from "./packages/nl.js";
 import {sk} from "./packages/sk.js";
 import {sw} from "./packages/sw.js";
 import {sl} from "./packages/sl.js";
+import {uk} from "./packages/uk.js";
 export function getText(label) {
     return label ?? "";
 }
@@ -83,6 +84,7 @@ export function init() {
         case 'et': return et;
         case 'lv': return lv;
         case 'lt': return lt;
+        case 'uk': return uk;
         case 'uz': return uz;
         case 'mn': return mn;
         case 'hi': return hi;
@@ -152,6 +154,7 @@ export const languageOptions = [
     { name: 'Eesti', flag: '/flags/et.svg', value: 'et' },
     { name: 'Latviešu', flag: '/flags/lv.svg', value: 'lv' },
     { name: 'Lietuvių', flag: '/flags/lt.svg', value: 'lt' },
+    { name: 'Українська', flag: '/flags/uk.svg', value: 'uk' },
     { name: 'हिन्दी', flag: '/flags/hi.svg', value: 'hi' },
     { name: 'اردو', flag: '/flags/ur.svg', value: 'ur' },
     { name: 'עברית', flag: '/flags/he.svg', value: 'he' },
