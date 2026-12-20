@@ -26,6 +26,7 @@ import Knowledge from "./components/knowledge/Knowledge.jsx";
 import CatalogBook from "./components/book/CatalogBook.jsx";
 import Book from "./components/book/Book.jsx";
 import Chapter from "./components/book/Chapter.jsx";
+import Rules from "./components/rule/Rules.jsx";
 function App() {
     const auth = useAuth()
     const username = auth.user?.username;
@@ -83,6 +84,11 @@ function App() {
                 <Route path={innerRoutes.progress} element={
                     <ProtectedRoute>
                         <Progress/>
+                    </ProtectedRoute>
+                }/>
+                <Route path={innerRoutes.rules} element={
+                    <ProtectedRoute>
+                        <Rules/>
                     </ProtectedRoute>
                 }/>
                 {/*<Route path={innerRoutes.dictionary} element={*/}

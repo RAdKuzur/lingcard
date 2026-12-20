@@ -18,5 +18,6 @@ export const innerRoutes = {
     books: '/books',
     bookPath: '/books/:id',
     chapters: '/chapters',
-    chapterPath: '/chapters/:id'
+    chapterPath: '/chapters/:id',
+    rules: '/rules'
 }

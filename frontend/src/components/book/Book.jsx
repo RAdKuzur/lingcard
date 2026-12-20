@@ -15,7 +15,7 @@ export default function Book() {
     const [year, setYear] = useState('')
 
     useEffect(() => {
-        const fetchPosts = async () => {
+        const fetchBooks = async () => {
             try {
                 const id = window.location.pathname.split('/').pop();
                 const response = await get(apiRoutes.books + '/' + id, {}, {withCredentials: true});
@@ -29,7 +29,7 @@ export default function Book() {
                 console.error('Error fetching books:', error);
             }
         };
-        fetchPosts();
+        fetchBooks();
     }, []);
     function goToChapter(id) {
         redirect(innerRoutes.chapters + '/' + id);

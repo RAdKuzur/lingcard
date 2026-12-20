@@ -3,6 +3,10 @@ export const ru = {
         about: "О нас",
         support: "Поддержите нас!"
     },
+    rules: {
+        noRules: "Нет правил",
+        title: "Правила"
+    },
     books: {
         title: "Книги",
         noBooks: "Нет книг",
@@ -50,6 +54,7 @@ export const ru = {
             dictionary: "Словарь",
             votes: "Добавьте ваш язык!",
             about: "О нас",
+            rules: "Правила",
             support: "Поддержите нас!",
             profile: "Профиль",
             knowledge: "База знаний",

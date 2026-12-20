@@ -27,7 +27,8 @@ export const apiRoutes = {
     comments: apiUrl + '/comments',
     packages: apiUrl + '/packages',
     books: apiUrl + '/books',
-    chapters: apiUrl + '/chapters'
+    chapters: apiUrl + '/chapters',
+    rules: apiUrl + '/rules'
 }
 
 export function apiDictionary(baseLangId, targetLangId, page, limit, search = null) {

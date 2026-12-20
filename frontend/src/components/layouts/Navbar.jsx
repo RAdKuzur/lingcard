@@ -46,6 +46,10 @@ export default function Navbar() {
             link: innerRoutes.about,
             label: getText(lang.navbar.options.about)
         },
+        rules: {
+            link: innerRoutes.rules,
+            label: getText(lang.navbar.options.rules)
+        },
         // support: {
         //     link: innerRoutes.support,
         //     label: getText(lang.navbar.options.support)
@@ -143,7 +147,7 @@ export default function Navbar() {
                         <div className="hidden md:flex items-center gap-4 lg:gap-8">
                             {auth.isAuthenticated() ? Object.values(menuOptions).map((item) => {
                                 const isActive = isActivePath(item.link);
-                                return (
+                                return item.label !== '' ? (
                                     <Link
                                         key={item.label}
                                         to={item.link}
@@ -156,7 +160,7 @@ export default function Navbar() {
                                     >
                                         {item.label}
                                     </Link>
-                                );
+                                ) : <></>;
                             }) :
                                 Object.values(menuGuestOptions).map((item) => {
                                     const isActive = isActivePath(item.link);
