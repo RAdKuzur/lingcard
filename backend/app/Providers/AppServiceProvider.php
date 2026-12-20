@@ -15,6 +15,7 @@ use App\Repositories\Interfaces\CourseRepositoryInterface;
 use App\Repositories\Interfaces\LanguageRepositoryInterface;
 use App\Repositories\Interfaces\PostRepositoryInterface;
 use App\Repositories\Interfaces\ReactionRepositoryInterface;
+use App\Repositories\Interfaces\RuleRepositoryInterface;
 use App\Repositories\Interfaces\SuggestionRepositoryInterface;
 use App\Repositories\Interfaces\TokenRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
@@ -26,6 +27,7 @@ use App\Repositories\Interfaces\WordTranslationRepositoryInterface;
 use App\Repositories\LanguageRepository;
 use App\Repositories\PostRepository;
 use App\Repositories\ReactionRepository;
+use App\Repositories\RuleRepository;
 use App\Repositories\SuggestionRepository;
 use App\Repositories\TokenRepository;
 use App\Repositories\UserRepository;
@@ -64,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CommentRepositoryInterface::class, CommentRepository::class);
         $this->app->bind(BookRepositoryInterface::class, BookRepository::class);
         $this->app->bind(ChapterRepositoryInterface::class, ChapterRepository::class);
+        $this->app->bind(RuleRepositoryInterface::class, RuleRepository::class);
     }
 
     /**

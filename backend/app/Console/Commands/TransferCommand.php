@@ -40,7 +40,7 @@ class TransferCommand extends Command
             $isExist = DB::table('transfers')->where(['name' => $name])->exists();
             if (!$isExist) {
                 try {
-                    if (!$migration::TO_TRANSFER) {
+                    if ($migration::TO_TRANSFER) {
                         echo "Applying: $name\n";
                         $migration->up();
                         DB::table('transfers')->insert([
@@ -52,7 +52,7 @@ class TransferCommand extends Command
 
                 }
                 catch (RuntimeException $e) {
-                    echo "Applying: $name failed.\n";
+                    echo "Applying: $name failed. {$e->getMessage()}\n";
                 }
             }
         }

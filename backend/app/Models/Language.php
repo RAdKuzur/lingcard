@@ -21,6 +21,8 @@ use Illuminate\Support\Carbon;
  *
  * @property-read AvailableLanguage[]|null $baseLanguages
  * @property-read AvailableLanguage[]|null $availableLanguages
+ * @property-read Rule[]|null $rules
+ * @property-read Rule[]|null $targetRules
  */
 class Language extends Model
 {
@@ -56,5 +58,13 @@ class Language extends Model
     public function targetLanguages() : HasMany
     {
         return $this->hasMany(AvailableLanguage::class, 'target_language_id');
+    }
+    public function rules() : HasMany
+    {
+        return $this->hasMany(Rule::class, 'language_id');
+    }
+    public function targetRules() : HasMany
+    {
+        return $this->hasMany(Rule::class, 'target_language_id');
     }
 }

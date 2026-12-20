@@ -8,6 +8,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReactionController;
+use App\Http\Controllers\RuleController;
 use App\Http\Controllers\SuggestionController;
 use App\Http\Controllers\TelemetryController;
 use App\Http\Controllers\TrainingController;
@@ -35,6 +36,7 @@ Route::middleware(['throttle:api'])->group(function () {
     Route::get('/posts/{code?}', [PostController::class, 'all'])->name('posts');
     Route::get('/packages/{code}', [WordController::class, 'package'])->name('packages');
     Route::group(['middleware' => AuthMiddleware::class], function () {
+        Route::get('/rules', [RuleController::class, 'all'])->name('rules');
         Route::get('/articles/{id}', [PostController::class, 'one'])->name('article');
         Route::post('/posts/{postId}/comments', [PostController::class, 'createComment'])->name('create-comment');
         Route::post('/posts', [PostController::class, 'create'])->name('create');
@@ -56,6 +58,6 @@ Route::middleware(['throttle:api'])->group(function () {
         Route::delete('/progress', [ProgressController::class, 'clearProgress'])->name('progress-clear');
         Route::delete('/words/{id}/progress', [ProgressController::class, 'clearWordProgress'])->name('progress-clear-word');
         Route::get('/votes', [VoteController::class, 'all'])->name('votes');
-        Route::get('/votes/{id}', [VoteController::class, 'one'])->name('votes');
+        Route::get('/votes/{id}', [VoteController::class, 'one'])->name('votes-one');
     });
 });
