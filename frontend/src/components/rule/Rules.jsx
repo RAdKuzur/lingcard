@@ -67,7 +67,7 @@ export default function Rules() {
                                             </div>
                                             {isOpen && (
                                                 <div
-                                                    className="px-3 pb-3 pt-1 text-slate-700 border-t border-slate-100 prose prose-slate max-w-none"
+                                                    className="px-3 pb-3 pt-1 text-slate-700 border-t border-slate-100 prose prose-slate max-w-none overflow-auto mr-3"
                                                     dangerouslySetInnerHTML={{ __html: e.content }}
                                                 />
                                             )}
