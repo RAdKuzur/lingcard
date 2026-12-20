@@ -11,6 +11,6 @@ class RuleRepository implements RuleRepositoryInterface
         return Rule::where([
             'language_id' => $base,
             'target_language_id' => $target,
-        ])->get();
+        ])->orderBy('number', 'asc')->get();
     }
 }
