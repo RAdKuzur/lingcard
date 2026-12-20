@@ -39,14 +39,17 @@ class TransferCommand extends Command
 
             $isExist = DB::table('transfers')->where(['name' => $name])->exists();
             if (!$isExist) {
-                echo "Applying: $name\n";
                 try {
-                    $migration->up();
-                    DB::table('transfers')->insert([
-                        'name' => $name,
-                        'time' => now(),
-                    ]);
-                    echo "Transfer $name applied.\n";
+                    if (!$migration::TO_TRANSFER) {
+                        echo "Applying: $name\n";
+                        $migration->up();
+                        DB::table('transfers')->insert([
+                            'name' => $name,
+                            'time' => now(),
+                        ]);
+                        echo "Transfer $name applied.\n";
+                    }
+
                 }
                 catch (RuntimeException $e) {
                     echo "Applying: $name failed.\n";

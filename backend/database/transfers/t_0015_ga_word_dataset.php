@@ -3,6 +3,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class {
     public const string NAME = 't_0015_ga_word_dataset';
+    public const bool TO_TRANSFER = true;
     public function up() {
         DB::table('languages')->insert(['name' => 'Gaeilge', 'code' => 'ga', 'is_active' => true]);
 

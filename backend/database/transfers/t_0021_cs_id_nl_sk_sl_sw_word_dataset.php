@@ -3,6 +3,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class {
     public const string NAME = 't_0021_cs_id_nl_sk_sl_sw_word_dataset';
+    public const bool TO_TRANSFER = true;
     public function up()
     {
         DB::table('languages')->where(['code' => 'cs'])->update(['is_active' => true]);

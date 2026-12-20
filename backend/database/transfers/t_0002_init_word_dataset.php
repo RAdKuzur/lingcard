@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Artisan;
 
 return new class {
     public const string NAME = 't_0002_init_word_dataset';
+    public const bool TO_TRANSFER = true;
     public function up() {
         $codes = [
             'ru' => ['kk', 'en', 'fr', 'zh', 'de', 'es', 'ja', 'ko', 'pt', 'ar'],

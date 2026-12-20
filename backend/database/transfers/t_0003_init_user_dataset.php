@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Hash;
 
 return new class {
     public const string NAME = 't_0003_init_user_dataset';
+    public const bool TO_TRANSFER = true;
     public function up() {
         DB::table('users')->insert([
             'email' => 'drive16052003@gmail.com',
