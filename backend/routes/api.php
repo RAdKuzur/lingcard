@@ -20,7 +20,7 @@ use App\Http\Middleware\VisitMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['throttle:api'])->group(function () {
-    Route::get('/metrics', [TelemetryController::class, 'metrics'])->name('metrics');
+    Route::get('/metrics', [TelemetryController::class, 'metrics'])->name('metrics'); //unused
     Route::post('/auth/broadcasting', [AuthController::class, 'broadcast'])->name('auth.broadcasting');
     Route::get('/languages', [LanguageController::class, 'all'])->name('languages');
     Route::get('/active-languages', [LanguageController::class, 'allActive'])->name('active-languages');
@@ -34,12 +34,12 @@ Route::middleware(['throttle:api'])->group(function () {
     Route::post('/refresh', [AuthController::class, 'refresh'])->name('refresh');
     Route::post('/user', [AuthController::class, 'user'])->name('user');
     Route::get('/posts/{code?}', [PostController::class, 'all'])->name('posts');
-    Route::get('/packages/{code}', [WordController::class, 'package'])->name('packages');
+    Route::get('/packages/{code}', [WordController::class, 'package'])->name('packages'); //unused
     Route::group(['middleware' => AuthMiddleware::class], function () {
         Route::get('/rules', [RuleController::class, 'all'])->name('rules');
         Route::get('/articles/{id}', [PostController::class, 'one'])->name('article');
         Route::post('/posts/{postId}/comments', [PostController::class, 'createComment'])->name('create-comment');
-        Route::post('/posts', [PostController::class, 'create'])->name('create');
+        Route::post('/posts', [PostController::class, 'create'])->name('create'); //unused
         Route::delete('/comments/{commentId}', [PostController::class, 'deleteComment'])->name('delete-comment');
         Route::post('/likes/{postId}', [ReactionController::class , 'like'])->name('like');
         Route::post('/dislikes/{postId}', [ReactionController::class , 'dislike'])->name('dislike');
@@ -47,17 +47,17 @@ Route::middleware(['throttle:api'])->group(function () {
         Route::get('/teachable', [TrainingController::class, 'teachable'])->name('teachable');
         Route::get('/training', [TrainingController::class, 'newWord'])->name('new-word');
         Route::patch('/training/{id}', [TrainingController::class, 'repeatWord'])->name('repeat-word');
-        Route::post('/voices/{voteOptionId}', [VoteController::class, 'vote'])->name('vote');
-        Route::post('/cancel-voices/{voteOptionId}', [VoteController::class, 'cancelVote'])->name('cancel-vote');
+        Route::post('/voices/{voteOptionId}', [VoteController::class, 'vote'])->name('vote'); //unused
+        Route::post('/cancel-voices/{voteOptionId}', [VoteController::class, 'cancelVote'])->name('cancel-vote'); //unused
         Route::post('/suggestions', [SuggestionController::class, 'create'])->name('create-suggestions');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/profile', [ProfileController::class, 'profile'])->name('profile');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile-update');
-        Route::get('/dictionary/{baseLanguageId}/language/{targetLanguageId}', [DictionaryController::class, 'translate'])->name('translate');
+        Route::get('/dictionary/{baseLanguageId}/language/{targetLanguageId}', [DictionaryController::class, 'translate'])->name('translate'); //unused
         Route::get('/progress/{status}', [ProgressController::class, 'progress'])->name('progress');
         Route::delete('/progress', [ProgressController::class, 'clearProgress'])->name('progress-clear');
         Route::delete('/words/{id}/progress', [ProgressController::class, 'clearWordProgress'])->name('progress-clear-word');
-        Route::get('/votes', [VoteController::class, 'all'])->name('votes');
-        Route::get('/votes/{id}', [VoteController::class, 'one'])->name('votes-one');
+        Route::get('/votes', [VoteController::class, 'all'])->name('votes'); //unused
+        Route::get('/votes/{id}', [VoteController::class, 'one'])->name('votes-one'); //unused
     });
 });
