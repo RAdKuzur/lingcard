@@ -30,7 +30,7 @@ class RuleDTO implements BaseDTO
         return [
             'id' => $this->id,
             'language' => $this->language,
-            'targetLanguage' => $this->targetLanguage,
+            'target_language' => $this->targetLanguage,
             'number' => $this->number,
             'title' => $this->title,
             'content' => $this->content
