@@ -206,6 +206,7 @@ class CourseService
         $allWordsAmount = $this->wordTranslationRepository->countByTargetLanguageIdAndBaseLanguageId($user->base_language_id, $user->target_language_id);
         $amountLearnedWords = $this->courseRepository->countCoursesByStatus($user->id, [StatusWordDictionary::LEARNED]);
         $amountLearningWords = $this->courseRepository->countRepeatWords($user->id);
+        $amountRepeatedWords = $this->courseRepository->countCoursesByStatus($user->id, [StatusWordDictionary::LEARNED, StatusWordDictionary::LEARNING]);
         if($amountLearnedWords === $allWordsAmount) {
             return [
                 'language' => $user->targetLanguage->code,
@@ -213,7 +214,7 @@ class CourseService
             ];
         }
         else {
-            if ($amountLearningWords === 0 && $allWordsAmount === $this->courseRepository->countCoursesByStatus($user->id, [StatusWordDictionary::LEARNED, StatusWordDictionary::LEARNING])) {
+            if ($amountLearningWords === 0 && $allWordsAmount === $amountRepeatedWords) {
                 return [
                     'language' => $user->targetLanguage->code,
                     'training' => StatusWordDictionary::LEARNING,
