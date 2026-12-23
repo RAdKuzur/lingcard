@@ -94,7 +94,7 @@ func (s *BookService) Chapter(id int) (book.ChapterExtendedDTO, error) {
 	if err != nil {
 		return book.ChapterExtendedDTO{}, err
 	}
-	bookItem, err2 := s.bookRepo.Find(id)
+	bookItem, err2 := s.bookRepo.Find(item.BookID)
 	if err2 != nil {
 		return book.ChapterExtendedDTO{}, err2
 	}
