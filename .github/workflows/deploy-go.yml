@@ -41,7 +41,7 @@ jobs:
           sed -i "s|^DB_USER=.*|DB_USER=${{ vars.DB_USERNAME }}|" .env
           sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=${{ vars.DB_PASSWORD }}|" .env
           sed -i "s|^DB_NAME=.*|DB_NAME=${{ vars.DB_DATABASE }}|" .env
-          sed -i "s|^SECRET_KEY==.*|SECRET_KEY=${{ vars.JWT_SECRET }}|" .env
+          sed -i "s|^SECRET_KEY=.*|SECRET_KEY=${{ vars.JWT_SECRET }}|" .env
 
       - name: Deploy
         run: |
