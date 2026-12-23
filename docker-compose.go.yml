@@ -50,7 +50,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    command: migrate
+    command: migrate --force
     networks:
       - network
     depends_on:
