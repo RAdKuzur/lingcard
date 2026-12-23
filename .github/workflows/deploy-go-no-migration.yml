@@ -47,3 +47,4 @@ jobs:
         run: |
           cd /root/lingcard
           docker compose -f docker-compose.go.yml up backend --build -d
+          docker compose -f docker-compose.go.yml up frontend --build -d
