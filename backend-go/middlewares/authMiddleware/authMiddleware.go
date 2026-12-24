@@ -7,6 +7,7 @@ import (
 	"lingcard-go/models/token"
 	"lingcard-go/models/user"
 	"net/http"
+	"time"
 )
 
 type AuthMiddleware struct {
@@ -37,6 +38,27 @@ func (m *AuthMiddleware) Handler(next http.Handler) http.Handler {
 		var Token token.Token
 		err = m.db.Where("refresh_token = ?", refreshToken).First(&Token).Error
 		if err != nil {
+			nullAccessCookie := &http.Cookie{
+				Name:     "access_token",
+				Value:    "",
+				Path:     "/",
+				Expires:  time.Now().Add(time.Duration(0) * time.Minute),
+				HttpOnly: true,
+				Secure:   false,
+				SameSite: http.SameSiteLaxMode,
+			}
+
+			nullRefreshCookie := &http.Cookie{
+				Name:     "refresh_token",
+				Value:    "",
+				Path:     "/",
+				Expires:  time.Now().Add(time.Duration(0) * time.Minute),
+				HttpOnly: true,
+				Secure:   false,
+				SameSite: http.SameSiteLaxMode,
+			}
+			http.SetCookie(w, nullAccessCookie)
+			http.SetCookie(w, nullRefreshCookie)
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
