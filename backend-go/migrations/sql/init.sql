@@ -73,11 +73,6 @@ CREATE TABLE public.available_languages (
                                             created_at timestamp(0) without time zone,
                                             updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.available_languages ALTER COLUMN id SET
-ALTER TABLE ONLY public.available_languages ALTER COLUMN base_language_id SET
-ALTER TABLE ONLY public.available_languages ALTER COLUMN target_language_id SET
-ALTER TABLE ONLY public.available_languages ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.available_languages ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.available_languages OWNER TO admin;
@@ -121,14 +116,6 @@ CREATE TABLE public.books (
                               updated_at timestamp(0) without time zone,
                               translate_language_id bigint NOT NULL
 );
-ALTER TABLE ONLY public.books ALTER COLUMN id SET
-ALTER TABLE ONLY public.books ALTER COLUMN title SET
-ALTER TABLE ONLY public.books ALTER COLUMN year SET
-ALTER TABLE ONLY public.books ALTER COLUMN author_id SET
-ALTER TABLE ONLY public.books ALTER COLUMN language_id SET
-ALTER TABLE ONLY public.books ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.books ALTER COLUMN updated_at SET
-ALTER TABLE ONLY public.books ALTER COLUMN translate_language_id SET
 
 
 ALTER TABLE public.books OWNER TO admin;
@@ -167,9 +154,6 @@ CREATE TABLE public.cache (
                               value text NOT NULL,
                               expiration bigint NOT NULL
 );
-ALTER TABLE ONLY public.cache ALTER COLUMN key SET
-ALTER TABLE ONLY public.cache ALTER COLUMN value SET
-ALTER TABLE ONLY public.cache ALTER COLUMN expiration SET
 
 
 ALTER TABLE public.cache OWNER TO admin;
@@ -184,9 +168,6 @@ CREATE TABLE public.cache_locks (
                                     owner character varying(255) NOT NULL,
                                     expiration bigint NOT NULL
 );
-ALTER TABLE ONLY public.cache_locks ALTER COLUMN key SET
-ALTER TABLE ONLY public.cache_locks ALTER COLUMN owner SET
-ALTER TABLE ONLY public.cache_locks ALTER COLUMN expiration SET
 
 
 ALTER TABLE public.cache_locks OWNER TO admin;
@@ -205,13 +186,6 @@ CREATE TABLE public.chapters (
                                  created_at timestamp(0) without time zone,
                                  updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.chapters ALTER COLUMN id SET
-ALTER TABLE ONLY public.chapters ALTER COLUMN number SET
-ALTER TABLE ONLY public.chapters ALTER COLUMN name SET
-ALTER TABLE ONLY public.chapters ALTER COLUMN book_id SET
-ALTER TABLE ONLY public.chapters ALTER COLUMN content SET
-ALTER TABLE ONLY public.chapters ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.chapters ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.chapters OWNER TO admin;
@@ -255,14 +229,6 @@ CREATE TABLE public.comments (
                                  created_at timestamp(0) without time zone,
                                  updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.comments ALTER COLUMN id SET
-ALTER TABLE ONLY public.comments ALTER COLUMN post_id SET
-ALTER TABLE ONLY public.comments ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.comments ALTER COLUMN text SET
-ALTER TABLE ONLY public.comments ALTER COLUMN "time" SET
-ALTER TABLE ONLY public.comments ALTER COLUMN is_fixed SET
-ALTER TABLE ONLY public.comments ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.comments ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.comments OWNER TO admin;
@@ -306,14 +272,6 @@ CREATE TABLE public.courses (
                                 created_at timestamp(0) without time zone,
                                 updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.courses ALTER COLUMN id SET
-ALTER TABLE ONLY public.courses ALTER COLUMN word_translation_id SET
-ALTER TABLE ONLY public.courses ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.courses ALTER COLUMN repeat SET
-ALTER TABLE ONLY public.courses ALTER COLUMN status SET
-ALTER TABLE ONLY public.courses ALTER COLUMN last_time_repeated SET
-ALTER TABLE ONLY public.courses ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.courses ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.courses OWNER TO admin;
@@ -355,12 +313,6 @@ CREATE TABLE public.error_logs (
                                    created_at timestamp(0) without time zone,
                                    updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.error_logs ALTER COLUMN id SET
-ALTER TABLE ONLY public.error_logs ALTER COLUMN trace SET
-ALTER TABLE ONLY public.error_logs ALTER COLUMN message SET
-ALTER TABLE ONLY public.error_logs ALTER COLUMN "time" SET
-ALTER TABLE ONLY public.error_logs ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.error_logs ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.error_logs OWNER TO admin;
@@ -403,13 +355,6 @@ CREATE TABLE public.failed_jobs (
                                     exception text NOT NULL,
                                     failed_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-ALTER TABLE ONLY public.failed_jobs ALTER COLUMN id SET
-ALTER TABLE ONLY public.failed_jobs ALTER COLUMN uuid SET
-ALTER TABLE ONLY public.failed_jobs ALTER COLUMN connection SET
-ALTER TABLE ONLY public.failed_jobs ALTER COLUMN queue SET
-ALTER TABLE ONLY public.failed_jobs ALTER COLUMN payload SET
-ALTER TABLE ONLY public.failed_jobs ALTER COLUMN exception SET
-ALTER TABLE ONLY public.failed_jobs ALTER COLUMN failed_at SET
 
 
 ALTER TABLE public.failed_jobs OWNER TO admin;
@@ -455,16 +400,6 @@ CREATE TABLE public.job_batches (
                                     created_at integer NOT NULL,
                                     finished_at integer
 );
-ALTER TABLE ONLY public.job_batches ALTER COLUMN id SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN name SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN total_jobs SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN pending_jobs SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN failed_jobs SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN failed_job_ids SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN options SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN cancelled_at SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.job_batches ALTER COLUMN finished_at SET
 
 
 ALTER TABLE public.job_batches OWNER TO admin;
@@ -483,13 +418,6 @@ CREATE TABLE public.jobs (
                              available_at integer NOT NULL,
                              created_at integer NOT NULL
 );
-ALTER TABLE ONLY public.jobs ALTER COLUMN id SET
-ALTER TABLE ONLY public.jobs ALTER COLUMN queue SET
-ALTER TABLE ONLY public.jobs ALTER COLUMN payload SET
-ALTER TABLE ONLY public.jobs ALTER COLUMN attempts SET
-ALTER TABLE ONLY public.jobs ALTER COLUMN reserved_at SET
-ALTER TABLE ONLY public.jobs ALTER COLUMN available_at SET
-ALTER TABLE ONLY public.jobs ALTER COLUMN created_at SET
 
 
 ALTER TABLE public.jobs OWNER TO admin;
@@ -531,12 +459,6 @@ CREATE TABLE public.languages (
                                   updated_at timestamp(0) without time zone,
                                   is_active boolean DEFAULT false NOT NULL
 );
-ALTER TABLE ONLY public.languages ALTER COLUMN id SET
-ALTER TABLE ONLY public.languages ALTER COLUMN name SET
-ALTER TABLE ONLY public.languages ALTER COLUMN code SET
-ALTER TABLE ONLY public.languages ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.languages ALTER COLUMN updated_at SET
-ALTER TABLE ONLY public.languages ALTER COLUMN is_active SET
 
 
 ALTER TABLE public.languages OWNER TO admin;
@@ -575,9 +497,6 @@ CREATE TABLE public.migrations (
                                    migration character varying(255) NOT NULL,
                                    batch integer NOT NULL
 );
-ALTER TABLE ONLY public.migrations ALTER COLUMN id SET
-ALTER TABLE ONLY public.migrations ALTER COLUMN migration SET
-ALTER TABLE ONLY public.migrations ALTER COLUMN batch SET
 
 
 ALTER TABLE public.migrations OWNER TO admin;
@@ -617,9 +536,6 @@ CREATE TABLE public.password_reset_tokens (
                                               token character varying(255) NOT NULL,
                                               created_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.password_reset_tokens ALTER COLUMN email SET
-ALTER TABLE ONLY public.password_reset_tokens ALTER COLUMN token SET
-ALTER TABLE ONLY public.password_reset_tokens ALTER COLUMN created_at SET
 
 
 ALTER TABLE public.password_reset_tokens OWNER TO admin;
@@ -641,17 +557,6 @@ CREATE TABLE public.personal_access_tokens (
                                                created_at timestamp(0) without time zone,
                                                updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN id SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN tokenable_type SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN tokenable_id SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN name SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN token SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN abilities SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN last_used_at SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN expires_at SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN updated_at SET
-
 
 ALTER TABLE public.personal_access_tokens OWNER TO admin;
 
@@ -699,19 +604,6 @@ CREATE TABLE public.posts (
                               likes_count integer DEFAULT 0 NOT NULL,
                               dislikes_count integer DEFAULT 0 NOT NULL
 );
-ALTER TABLE ONLY public.posts ALTER COLUMN id SET
-ALTER TABLE ONLY public.posts ALTER COLUMN title SET
-ALTER TABLE ONLY public.posts ALTER COLUMN content SET
-ALTER TABLE ONLY public.posts ALTER COLUMN date SET
-ALTER TABLE ONLY public.posts ALTER COLUMN language_id SET
-ALTER TABLE ONLY public.posts ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.posts ALTER COLUMN updated_at SET
-ALTER TABLE ONLY public.posts ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.posts ALTER COLUMN address SET
-ALTER TABLE ONLY public.posts ALTER COLUMN status SET
-ALTER TABLE ONLY public.posts ALTER COLUMN views_count SET
-ALTER TABLE ONLY public.posts ALTER COLUMN likes_count SET
-ALTER TABLE ONLY public.posts ALTER COLUMN dislikes_count SET
 
 
 ALTER TABLE public.posts OWNER TO admin;
@@ -753,12 +645,6 @@ CREATE TABLE public.reactions (
                                   created_at timestamp(0) without time zone,
                                   updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.reactions ALTER COLUMN id SET
-ALTER TABLE ONLY public.reactions ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.reactions ALTER COLUMN post_id SET
-ALTER TABLE ONLY public.reactions ALTER COLUMN status SET
-ALTER TABLE ONLY public.reactions ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.reactions ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.reactions OWNER TO admin;
@@ -802,15 +688,6 @@ CREATE TABLE public.rules (
                               created_at timestamp(0) without time zone,
                               updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.rules ALTER COLUMN id SET
-ALTER TABLE ONLY public.rules ALTER COLUMN language_id SET
-ALTER TABLE ONLY public.rules ALTER COLUMN target_language_id SET
-ALTER TABLE ONLY public.rules ALTER COLUMN number SET
-ALTER TABLE ONLY public.rules ALTER COLUMN title SET
-ALTER TABLE ONLY public.rules ALTER COLUMN content SET
-ALTER TABLE ONLY public.rules ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.rules ALTER COLUMN updated_at SET
-
 
 ALTER TABLE public.rules OWNER TO admin;
 
@@ -851,12 +728,6 @@ CREATE TABLE public.sessions (
                                  payload text NOT NULL,
                                  last_activity integer NOT NULL
 );
-ALTER TABLE ONLY public.sessions ALTER COLUMN id SET
-ALTER TABLE ONLY public.sessions ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.sessions ALTER COLUMN ip_address SET
-ALTER TABLE ONLY public.sessions ALTER COLUMN user_agent SET
-ALTER TABLE ONLY public.sessions ALTER COLUMN payload SET
-ALTER TABLE ONLY public.sessions ALTER COLUMN last_activity SET
 
 
 ALTER TABLE public.sessions OWNER TO admin;
@@ -875,13 +746,6 @@ CREATE TABLE public.suggestions (
                                     created_at timestamp(0) without time zone,
                                     updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.suggestions ALTER COLUMN id SET
-ALTER TABLE ONLY public.suggestions ALTER COLUMN message SET
-ALTER TABLE ONLY public.suggestions ALTER COLUMN date SET
-ALTER TABLE ONLY public.suggestions ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.suggestions ALTER COLUMN status SET
-ALTER TABLE ONLY public.suggestions ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.suggestions ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.suggestions OWNER TO admin;
@@ -926,15 +790,6 @@ CREATE TABLE public.tokens (
                                updated_at timestamp(0) without time zone,
                                expires_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.tokens ALTER COLUMN id SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN refresh_token SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN ip_address SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN user_agent SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN is_revoked SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN updated_at SET
-ALTER TABLE ONLY public.tokens ALTER COLUMN expires_at SET
 
 
 ALTER TABLE public.tokens OWNER TO admin;
@@ -975,12 +830,6 @@ CREATE TABLE public.transfers (
                                   created_at timestamp(0) without time zone,
                                   updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.transfers ALTER COLUMN id SET
-ALTER TABLE ONLY public.transfers ALTER COLUMN name SET
-ALTER TABLE ONLY public.transfers ALTER COLUMN "time" SET
-ALTER TABLE ONLY public.transfers ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.transfers ALTER COLUMN updated_at SET
-
 
 ALTER TABLE public.transfers OWNER TO admin;
 
@@ -1027,19 +876,6 @@ CREATE TABLE public.users (
                               role integer DEFAULT 2 NOT NULL,
                               is_banned boolean DEFAULT false NOT NULL
 );
-ALTER TABLE ONLY public.users ALTER COLUMN id SET
-ALTER TABLE ONLY public.users ALTER COLUMN name SET
-ALTER TABLE ONLY public.users ALTER COLUMN email SET
-ALTER TABLE ONLY public.users ALTER COLUMN email_verified_at SET
-ALTER TABLE ONLY public.users ALTER COLUMN password SET
-ALTER TABLE ONLY public.users ALTER COLUMN remember_token SET
-ALTER TABLE ONLY public.users ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.users ALTER COLUMN updated_at SET
-ALTER TABLE ONLY public.users ALTER COLUMN base_language_id SET
-ALTER TABLE ONLY public.users ALTER COLUMN target_language_id SET
-ALTER TABLE ONLY public.users ALTER COLUMN role SET
-ALTER TABLE ONLY public.users ALTER COLUMN is_banned SET
-
 
 ALTER TABLE public.users OWNER TO admin;
 
@@ -1084,16 +920,6 @@ CREATE TABLE public.visits (
                                code character varying(255),
                                city character varying(255)
 );
-ALTER TABLE ONLY public.visits ALTER COLUMN id SET
-ALTER TABLE ONLY public.visits ALTER COLUMN path SET
-ALTER TABLE ONLY public.visits ALTER COLUMN ip SET
-ALTER TABLE ONLY public.visits ALTER COLUMN user_agent SET
-ALTER TABLE ONLY public.visits ALTER COLUMN "time" SET
-ALTER TABLE ONLY public.visits ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.visits ALTER COLUMN updated_at SET
-ALTER TABLE ONLY public.visits ALTER COLUMN country SET
-ALTER TABLE ONLY public.visits ALTER COLUMN code SET
-ALTER TABLE ONLY public.visits ALTER COLUMN city SET
 
 
 ALTER TABLE public.visits OWNER TO admin;
@@ -1135,12 +961,6 @@ CREATE TABLE public.voices (
                                created_at timestamp(0) without time zone,
                                updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.voices ALTER COLUMN id SET
-ALTER TABLE ONLY public.voices ALTER COLUMN user_id SET
-ALTER TABLE ONLY public.voices ALTER COLUMN vote_option_id SET
-ALTER TABLE ONLY public.voices ALTER COLUMN "time" SET
-ALTER TABLE ONLY public.voices ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.voices ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.voices OWNER TO admin;
@@ -1182,12 +1002,6 @@ CREATE TABLE public.vote_options (
                                      created_at timestamp(0) without time zone,
                                      updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.vote_options ALTER COLUMN id SET
-ALTER TABLE ONLY public.vote_options ALTER COLUMN vote_id SET
-ALTER TABLE ONLY public.vote_options ALTER COLUMN title SET
-ALTER TABLE ONLY public.vote_options ALTER COLUMN content SET
-ALTER TABLE ONLY public.vote_options ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.vote_options ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.vote_options OWNER TO admin;
@@ -1229,12 +1043,6 @@ CREATE TABLE public.votes (
                               created_at timestamp(0) without time zone,
                               updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.votes ALTER COLUMN id SET
-ALTER TABLE ONLY public.votes ALTER COLUMN title SET
-ALTER TABLE ONLY public.votes ALTER COLUMN content SET
-ALTER TABLE ONLY public.votes ALTER COLUMN is_active SET
-ALTER TABLE ONLY public.votes ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.votes ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.votes OWNER TO admin;
@@ -1276,12 +1084,6 @@ CREATE TABLE public.word_translations (
                                           created_at timestamp(0) without time zone,
                                           updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.word_translations ALTER COLUMN id SET
-ALTER TABLE ONLY public.word_translations ALTER COLUMN word_id SET
-ALTER TABLE ONLY public.word_translations ALTER COLUMN target_language_id SET
-ALTER TABLE ONLY public.word_translations ALTER COLUMN translation SET
-ALTER TABLE ONLY public.word_translations ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.word_translations ALTER COLUMN updated_at SET
 
 
 ALTER TABLE public.word_translations OWNER TO admin;
@@ -1324,13 +1126,6 @@ CREATE TABLE public.words (
                               updated_at timestamp(0) without time zone,
                               transcription character varying(255)
 );
-ALTER TABLE ONLY public.words ALTER COLUMN id SET
-ALTER TABLE ONLY public.words ALTER COLUMN text SET
-ALTER TABLE ONLY public.words ALTER COLUMN language_id SET
-ALTER TABLE ONLY public.words ALTER COLUMN level SET
-ALTER TABLE ONLY public.words ALTER COLUMN created_at SET
-ALTER TABLE ONLY public.words ALTER COLUMN updated_at SET
-ALTER TABLE ONLY public.words ALTER COLUMN transcription SET
 
 
 ALTER TABLE public.words OWNER TO admin;
