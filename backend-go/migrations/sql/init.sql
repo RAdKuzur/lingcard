@@ -34,11 +34,6 @@ CREATE TABLE public.authors (
                                 created_at timestamp(0) without time zone,
                                 updated_at timestamp(0) without time zone
 );
-ALTER TABLE ONLY public.authors ALTER COLUMN id SET 
-ALTER TABLE ONLY public.authors ALTER COLUMN name SET 
-ALTER TABLE ONLY public.authors ALTER COLUMN created_at SET 
-ALTER TABLE ONLY public.authors ALTER COLUMN updated_at SET 
-
 
 ALTER TABLE public.authors OWNER TO admin;
 
