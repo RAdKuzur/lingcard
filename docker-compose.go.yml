@@ -48,9 +48,9 @@ services:
 
   migrator:
     build:
-      context: ./backend
+      context: ./backend-go
       dockerfile: Dockerfile
-    command: migrate --force
+    command: run migrate.go
     networks:
       - network
     depends_on:
@@ -59,11 +59,11 @@ services:
       backend:
         condition: service_started
 
-  seeder:
+  transfer:
     build:
-      context: ./backend
+      context: ./backend-go
       dockerfile: Dockerfile
-    command: transfer
+    command: run transfer.go
     networks:
       - network
     depends_on:
@@ -75,7 +75,6 @@ services:
         condition: service_completed_successfully
 
 volumes:
-  redis_data:
   postgres_data:
 
 networks:

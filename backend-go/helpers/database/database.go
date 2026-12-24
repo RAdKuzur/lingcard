@@ -9,7 +9,8 @@ import (
 )
 
 type DB struct {
-	dsn string
+	dsn    string
+	gormDB *gorm.DB
 }
 
 func New() *DB {
@@ -46,6 +47,22 @@ func (db *DB) Connect() *gorm.DB {
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Println("Successfully connected to database")
+	db.gormDB = database
 	return database
+}
+
+func (db *DB) Close() error {
+	if db.gormDB == nil {
+		return nil
+	}
+
+	sqlDB, err := db.gormDB.DB()
+	if err != nil {
+		return err
+	}
+
+	if err := sqlDB.Close(); err != nil {
+		return err
+	}
+	return nil
 }
