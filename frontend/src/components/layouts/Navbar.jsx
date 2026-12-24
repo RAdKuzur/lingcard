@@ -164,7 +164,7 @@ export default function Navbar() {
                             }) :
                                 Object.values(menuGuestOptions).map((item) => {
                                     const isActive = isActivePath(item.link);
-                                    return (
+                                    return item.label !== '' ? (
                                         <Link
                                             key={item.label}
                                             to={item.link}
@@ -177,9 +177,8 @@ export default function Navbar() {
                                         >
                                             {item.label}
                                         </Link>
-                                    );
+                                    ) : <></>;
                                 })
-
                             }
                         </div>
 
@@ -258,7 +257,7 @@ export default function Navbar() {
                         <div className="px-4 py-3 space-y-1 max-h-[calc(100vh-4rem)] overflow-y-auto">
                             {Object.values(menuOptions).map((item, index) => {
                                 const isActive = isActivePath(item.link);
-                                return (
+                                return item.label !== '' ? (
                                     <Link
                                         key={item.label}
                                         to={item.link}
@@ -275,7 +274,7 @@ export default function Navbar() {
                                     >
                                         {item.label}
                                     </Link>
-                                );
+                                ) : <></>;
                             })}
                         </div>
                     </div>
