@@ -48,6 +48,7 @@ import (
 	"lingcard-go/services/userService"
 	"lingcard-go/services/voteService"
 	"lingcard-go/services/wordTranslationService"
+	"log"
 	"net/http"
 )
 
@@ -106,6 +107,8 @@ func main() {
 
 	router := chi.NewRouter()
 	router.Use(middleware.Logger)
+
+	log.Println("Приложение запущено!")
 
 	router.Route("/api", func(r chi.Router) {
 		r.Use(corsMid.Handle)

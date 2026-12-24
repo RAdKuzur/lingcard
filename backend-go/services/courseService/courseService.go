@@ -11,6 +11,7 @@ import (
 	"lingcard-go/repositories/languageRepository"
 	"lingcard-go/repositories/wordRepository"
 	"lingcard-go/repositories/wordTranslationRepository"
+	"sync"
 	"time"
 )
 
@@ -278,26 +279,74 @@ func (s *CourseService) RepeatWord(ctx context.Context, id int, status bool) err
 }
 
 func (s *CourseService) Teachable(ctx context.Context) (string, int, error) {
+	var (
+		wg                  sync.WaitGroup
+		allWordAmount       int
+		amountLearnedWords  int
+		amountLearningWords int
+		amountRepeatedWords int
+		errMu               sync.Mutex
+		firstErr            error
+	)
 	usr := ctx.Value("User").(user.User)
 	language, err := s.languageRepository.Find(usr.TargetLanguageID)
 	if err != nil {
 		return "", 0, err
 	}
-	allWordAmount, err2 := s.wordTranslationRepository.CountByTargetLanguageIdAndBaseLanguageId(usr.BaseLanguageID, usr.TargetLanguageID, "")
-	if err2 != nil {
-		return "", 0, err2
+	setErr := func(err error) {
+		if err == nil {
+			return
+		}
+		errMu.Lock()
+		if firstErr == nil {
+			firstErr = err
+		}
+		errMu.Unlock()
 	}
-	amountLearnedWords, err3 := s.courseRepository.CountCoursesByStatus(usr.ID, []int{word.LEARNED})
-	if err3 != nil {
-		return "", 0, err3
-	}
-	amountLearningWords, err4 := s.courseRepository.CountRepeatedWords(usr.ID)
-	if err4 != nil {
-		return "", 0, err4
-	}
-	amountRepeatedWords, err5 := s.courseRepository.CountCoursesByStatus(usr.ID, []int{word.LEARNED, word.LEARNING})
-	if err5 != nil {
-		return "", 0, err5
+	wg.Add(4)
+	go func() {
+		defer wg.Done()
+		v, err := s.wordTranslationRepository.CountByTargetLanguageIdAndBaseLanguageId(
+			usr.BaseLanguageID, usr.TargetLanguageID, "",
+		)
+		if err != nil {
+			setErr(err)
+			return
+		}
+		allWordAmount = v
+	}()
+	go func() {
+		defer wg.Done()
+		v, err := s.courseRepository.CountCoursesByStatus(usr.ID, []int{word.LEARNED})
+		if err != nil {
+			setErr(err)
+			return
+		}
+		amountLearnedWords = v
+	}()
+	go func() {
+		defer wg.Done()
+		v, err := s.courseRepository.CountRepeatedWords(usr.ID)
+		if err != nil {
+			setErr(err)
+			return
+		}
+		amountLearningWords = v
+	}()
+	go func() {
+		defer wg.Done()
+		v, err := s.courseRepository.CountCoursesByStatus(
+			usr.ID, []int{word.LEARNED, word.LEARNING},
+		)
+		if err != nil {
+			setErr(err)
+			return
+		}
+		amountRepeatedWords = v
+	}()
+	wg.Wait()
+	if firstErr != nil {
+		return "", 0, firstErr
 	}
 	if amountLearnedWords == allWordAmount {
 		return language.Code, word.LEARNED, nil

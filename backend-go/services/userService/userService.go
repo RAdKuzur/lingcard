@@ -10,6 +10,7 @@ import (
 	"lingcard-go/repositories/courseRepository"
 	"lingcard-go/repositories/userRepository"
 	"lingcard-go/repositories/wordTranslationRepository"
+	"sync"
 )
 
 type UserService struct {
@@ -27,6 +28,14 @@ func New(userRepository *userRepository.UserRepository, courseRepository *course
 }
 
 func (s *UserService) Profile(ctx context.Context) (profile.ProfileDTO, error) {
+	var (
+		wg                    sync.WaitGroup
+		countWordTranslations int
+		learningWords         int
+		learnedWords          int
+		errMu                 sync.Mutex
+		firstErr              error
+	)
 	usr := ctx.Value("User").(user.User)
 	rl := role.RoleDictionary{}.Get(usr.Role)
 	courses, err := s.courseRepository.GetCoursesByStatus(usr.ID, []int{word.LEARNING, word.LEARNED})
@@ -37,17 +46,56 @@ func (s *UserService) Profile(ctx context.Context) (profile.ProfileDTO, error) {
 	for i, course := range courses {
 		wordTranslationIDs[i] = course.WordTranslationID
 	}
-	countWordTranslations, err1 := s.wordTranslationRepository.CountNewWords(usr.BaseLanguageID, usr.TargetLanguageID, wordTranslationIDs)
-	if err1 != nil {
-		return profile.ProfileDTO{}, err1
+
+	setErr := func(err error) {
+		if err == nil {
+			return
+		}
+		errMu.Lock()
+		if firstErr == nil {
+			firstErr = err
+		}
+		errMu.Unlock()
 	}
-	learningWords, err2 := s.courseRepository.CountUserStats(usr.ID, word.LEARNING)
-	if err2 != nil {
-		return profile.ProfileDTO{}, err2
-	}
-	learnedWords, err3 := s.courseRepository.CountUserStats(usr.ID, word.LEARNED)
-	if err3 != nil {
-		return profile.ProfileDTO{}, err3
+
+	wg.Add(3)
+
+	go func() {
+		defer wg.Done()
+		v, err := s.wordTranslationRepository.CountNewWords(
+			usr.BaseLanguageID, usr.TargetLanguageID, wordTranslationIDs,
+		)
+		if err != nil {
+			setErr(err)
+			return
+		}
+		countWordTranslations = v
+	}()
+
+	go func() {
+		defer wg.Done()
+		v, err := s.courseRepository.CountUserStats(usr.ID, word.LEARNING)
+		if err != nil {
+			setErr(err)
+			return
+		}
+		learningWords = v
+	}()
+
+	go func() {
+		defer wg.Done()
+		v, err := s.courseRepository.CountUserStats(usr.ID, word.LEARNED)
+		if err != nil {
+			setErr(err)
+			return
+		}
+		learnedWords = v
+	}()
+
+	wg.Wait()
+
+	if firstErr != nil {
+		return profile.ProfileDTO{}, firstErr
 	}
 	return profile.ProfileDTO{
 		Username:         usr.Name,
