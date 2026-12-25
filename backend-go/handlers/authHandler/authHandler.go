@@ -184,6 +184,27 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 
 	tokens, err2 := h.authService.Refresh(refreshCookie.Value, r)
 	if err2 != nil {
+		nullAccessCookie := &http.Cookie{
+			Name:     "access_token",
+			Value:    "",
+			Path:     "/",
+			Expires:  time.Now().Add(time.Duration(0) * time.Minute),
+			HttpOnly: true,
+			Secure:   false,
+			SameSite: http.SameSiteLaxMode,
+		}
+
+		nullRefreshCookie := &http.Cookie{
+			Name:     "refresh_token",
+			Value:    "",
+			Path:     "/",
+			Expires:  time.Now().Add(time.Duration(0) * time.Minute),
+			HttpOnly: true,
+			Secure:   false,
+			SameSite: http.SameSiteLaxMode,
+		}
+		http.SetCookie(w, nullAccessCookie)
+		http.SetCookie(w, nullRefreshCookie)
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
