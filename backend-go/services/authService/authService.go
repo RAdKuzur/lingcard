@@ -184,8 +184,8 @@ func (s *AuthService) Register(dto request.RegisterDTO, r *http.Request) (token.
 	}, errors.New("not unique username")
 }
 
-func (s *AuthService) User(refreshToken string) (request.AuthUserDTO, error) {
-	claims, err := auth.ParseToken(refreshToken)
+func (s *AuthService) User(token string) (request.AuthUserDTO, error) {
+	claims, err := auth.ParseToken(token)
 	if err != nil {
 		return request.AuthUserDTO{
 			Username: "",
