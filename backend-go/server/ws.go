@@ -23,7 +23,7 @@ const (
 	maxMessageSize = 512
 )
 
-var addr = flag.String("addr", ":5000", "http service address")
+var addr = flag.String("addr", ":443", "http service address")
 
 type Hub struct {
 	clients    map[*Client]bool
