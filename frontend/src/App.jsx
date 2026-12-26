@@ -32,18 +32,24 @@ function App() {
     const username = auth.user?.username;
     const [notification, setNotification] = useState(null);
     useEffect(() => {
-        if (!username) return;
-        const channel = echo.channel(`private-notifications.${username}`);
-        channel.listen(`.words.repeated`, (e) => {
-            setNotification(e.message);
+        const conn = new WebSocket("ws://" + import.meta.env.VITE_REVERB_HOST + ":" + import.meta.env.VITE_REVERB_PORT + "/ws");
+        conn.onopen = function () {
+            console.log("ws connected!");
+        };
+        conn.onclose = function () {
+            console.log("ws connection closed!");
+        };
+        conn.onmessage = function (evt) {
+            const messages = evt.data;
+            setNotification(messages);
             setTimeout(() => {
                 setNotification(null);
             }, 5000);
-        });
-        return () => {
-            echo.leaveChannel(`private-notifications.${username}`);
         };
-    }, [username]);
+        return () => {
+            conn.close();
+        };
+    }, []);
 
     return (
         <div className="flex flex-col min-h-screen">

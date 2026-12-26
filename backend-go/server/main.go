@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"lingcard-go/handlers/authHandler"
@@ -53,6 +54,9 @@ import (
 )
 
 func main() {
+	flag.Parse()
+	hub := NewHub()
+	go hub.run()
 
 	db := database.New()
 	dbConnect := db.Connect()
@@ -163,5 +167,16 @@ func main() {
 		})
 
 	})
+	//ws
+	http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+		ServeWs(hub, w, r)
+	})
+	go func() {
+		err := http.ListenAndServe(*addr, nil)
+		if err != nil {
+			log.Fatal("ListenAndServe: ", err)
+		}
+	}()
+
 	http.ListenAndServe(":8080", router)
 }

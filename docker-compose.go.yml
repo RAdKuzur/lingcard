@@ -37,9 +37,10 @@ services:
     build:
       context: ./backend-go
       dockerfile: Dockerfile
-    command: run server/main.go
+    command: run ./server
     ports:
       - "8080:8080"
+      - "5000:5000"
     networks:
       - network
     depends_on:
