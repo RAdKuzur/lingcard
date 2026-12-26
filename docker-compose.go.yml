@@ -36,7 +36,7 @@ services:
     command: run ./server
     ports:
       - "8080:8080"
-      - "443:443"
+      - "5000:5000"
     networks:
       - network
     depends_on:
