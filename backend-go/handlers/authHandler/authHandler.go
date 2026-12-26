@@ -237,9 +237,12 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 
 func (h *AuthHandler) User(w http.ResponseWriter, r *http.Request) {
 	tokenCookie, err := r.Cookie("refresh_token")
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		return
+	if err != nil || tokenCookie.Value == "" {
+		tokenCookie, err = r.Cookie("access_token")
+		if err != nil || tokenCookie.Value == "" {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 	}
 	token := tokenCookie.Value
 	if token == "" {
