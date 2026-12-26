@@ -32,7 +32,7 @@ function App() {
     const username = auth.user?.username;
     const [notification, setNotification] = useState(null);
     useEffect(() => {
-        const conn = new WebSocket("ws://" + import.meta.env.VITE_REVERB_HOST + ":" + import.meta.env.VITE_REVERB_PORT + "/ws");
+        const conn = new WebSocket("wss://" + import.meta.env.VITE_REVERB_HOST + ":" + import.meta.env.VITE_REVERB_PORT + "/ws");
         conn.onopen = function () {
             console.log("ws connected!");
         };
