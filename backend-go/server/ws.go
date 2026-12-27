@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"flag"
 	"github.com/gorilla/websocket"
+	"lingcard-go/helpers/auth"
 	"log"
 	"net/http"
 	"time"
@@ -27,9 +28,16 @@ var addr = flag.String("addr", ":5000", "http service address")
 
 type Hub struct {
 	clients    map[*Client]bool
+	usernames  map[string]*Client // username -> client
 	broadcast  chan []byte
 	register   chan *Client
 	unregister chan *Client
+	sendTo     chan sendMessage
+}
+
+type sendMessage struct {
+	username string
+	message  []byte
 }
 
 var (
@@ -43,12 +51,24 @@ var upgrader = websocket.Upgrader{
 	CheckOrigin:     func(r *http.Request) bool { return true },
 }
 
+type Client struct {
+	hub *Hub
+
+	// The websocket connection.
+	conn *websocket.Conn
+
+	send     chan []byte
+	username string
+}
+
 func NewHub() *Hub {
 	return &Hub{
 		broadcast:  make(chan []byte),
 		register:   make(chan *Client),
 		unregister: make(chan *Client),
+		sendTo:     make(chan sendMessage, 64),
 		clients:    make(map[*Client]bool),
+		usernames:  make(map[string]*Client),
 	}
 }
 
@@ -57,11 +77,28 @@ func (h *Hub) run() {
 		select {
 		case client := <-h.register:
 			h.clients[client] = true
+			h.usernames[client.username] = client
+
 		case client := <-h.unregister:
 			if _, ok := h.clients[client]; ok {
 				delete(h.clients, client)
+				if cur, ok := h.usernames[client.username]; ok && cur == client {
+					delete(h.usernames, client.username)
+				}
 				close(client.send)
 			}
+
+		case msg := <-h.sendTo:
+			if client, ok := h.usernames[msg.username]; ok {
+				select {
+				case client.send <- msg.message:
+				default:
+					close(client.send)
+					delete(h.clients, client)
+					delete(h.usernames, client.username)
+				}
+			}
+
 		case message := <-h.broadcast:
 			for client := range h.clients {
 				select {
@@ -69,21 +106,15 @@ func (h *Hub) run() {
 				default:
 					close(client.send)
 					delete(h.clients, client)
+					delete(h.usernames, client.username)
 				}
 			}
 		}
 	}
 }
 
-// Client is a middleman between the websocket connection and the hub.
-type Client struct {
-	hub *Hub
-
-	// The websocket connection.
-	conn *websocket.Conn
-
-	// Buffered channel of outbound messages.
-	send chan []byte
+func (h *Hub) SendTo(username string, message []byte) {
+	h.sendTo <- sendMessage{username: username, message: message}
 }
 
 func (c *Client) readPump() {
@@ -160,7 +191,24 @@ func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		return
 	}
-	client := &Client{hub: hub, conn: conn, send: make(chan []byte, 256)}
+
+	accessTokenCookie, err := r.Cookie("access_token")
+	if err != nil {
+		conn.Close()
+		return
+	}
+	claims, err := auth.ParseToken(accessTokenCookie.Value)
+	if err != nil {
+		conn.Close()
+		return
+	}
+	username, ok := claims["username"].(string)
+	if !ok {
+		conn.Close()
+		return
+	}
+
+	client := &Client{hub: hub, conn: conn, send: make(chan []byte, 256), username: username}
 	client.hub.register <- client
 
 	// Allow collection of memory referenced by the caller by doing all work in
