@@ -5,11 +5,27 @@ import (
 	"lingcard-go/helpers/database"
 	"log"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strings"
 )
 
-var flag struct {
+var lineCommentRe = regexp.MustCompile(`(?m)--.*$`)
+
+func splitSQL(sql string) []string {
+	sql = lineCommentRe.ReplaceAllString(sql, "")
+	parts := strings.Split(sql, ";")
+	var result []string
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p != "" {
+			result = append(result, p)
+		}
+	}
+	return result
+}
+
+type migration struct {
 	ID        int
 	Migration string
 	Batch     int
@@ -19,31 +35,51 @@ func main() {
 	db := database.New()
 	dbConnect := db.Connect()
 	defer db.Close()
+
 	entries, err := os.ReadDir("migrations")
 	if err != nil {
 		log.Fatal(err)
 	}
+
 	for _, entry := range entries {
-		if entry.IsDir() || filepath.Ext(entry.Name()) != ".go" {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".sql" {
 			continue
 		}
 
-		path := filepath.Join("migrations", entry.Name())
-		err := dbConnect.Raw("SELECT * FROM migrations WHERE migration = ?", entry.Name()).Scan(&flag).Error
-		if err != nil {
-			fmt.Println("Запуск:", entry.Name())
-			cmd := exec.Command("go", "run", path)
-			cmd.Stdout = os.Stdout
-			cmd.Stderr = os.Stderr
-			if err := cmd.Run(); err != nil {
-				log.Fatalf("Ошибка выполнения %s: %v", entry.Name(), err)
-			}
-			err := dbConnect.Exec("INSERT INTO migrations (migration, batch) values (?, 1)", entry.Name()).Error
+		name := entry.Name()
+		path := filepath.Join("migrations", name)
+
+		var m migration
+		if entry.Name() != "init.sql" {
+			err := dbConnect.Raw("SELECT * FROM public.migrations WHERE migration = ?", name).Scan(&m).Error
 			if err != nil {
-				log.Fatal(err)
+				log.Fatalf("Ошибка проверки миграции %s: %v", name, err)
 			}
-		} else if flag.ID != 0 {
-			continue
+
+			// Миграция уже применена
+			if m.ID != 0 {
+				log.Printf("Пропуск (уже применена): %s", name)
+				continue
+			}
 		}
+		content, err := os.ReadFile(path)
+		if err != nil {
+			log.Fatalf("Не удалось прочитать файл %s: %v", name, err)
+		}
+
+		statements := splitSQL(string(content))
+		log.Printf("Запуск миграции %s (операторов: %d)", name, len(statements))
+
+		for i, stmt := range statements {
+			log.Printf("[%s][%d] Выполняю: %.80s...", name, i, stmt)
+			if err := dbConnect.Exec(stmt).Error; err != nil {
+				log.Fatalf("Ошибка SQL [%s][%d]: %v\nЗапрос: %s", name, i, err, stmt)
+			}
+		}
+
+		if err := dbConnect.Exec("INSERT INTO public.migrations (migration, batch) VALUES (?, 1)", name).Error; err != nil {
+			log.Fatalf("Не удалось записать миграцию %s в журнал: %v", name, err)
+		}
+		fmt.Printf("Миграция применена: %s\n", name)
 	}
 }

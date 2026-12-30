@@ -6,7 +6,6 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"lingcard-go/handlers/authHandler"
 	"lingcard-go/handlers/bookHandler"
-	"lingcard-go/handlers/dictionaryHandler"
 	"lingcard-go/handlers/languageHandler"
 	"lingcard-go/handlers/postHandler"
 	"lingcard-go/handlers/profileHandler"
@@ -15,11 +14,10 @@ import (
 	"lingcard-go/handlers/ruleHandler"
 	"lingcard-go/handlers/suggestionHandler"
 	"lingcard-go/handlers/trainingHandler"
-	"lingcard-go/handlers/voteHandler"
-	"lingcard-go/handlers/wordHandler"
 	"lingcard-go/helpers/database"
 	"lingcard-go/middlewares/authMiddleware"
 	"lingcard-go/middlewares/corsMiddleware"
+	"lingcard-go/middlewares/logMiddleware"
 	"lingcard-go/repositories/authorRepository"
 	"lingcard-go/repositories/availableLanguageRepository"
 	"lingcard-go/repositories/bookRepository"
@@ -27,15 +25,13 @@ import (
 	"lingcard-go/repositories/commentRepository"
 	"lingcard-go/repositories/courseRepository"
 	"lingcard-go/repositories/languageRepository"
+	"lingcard-go/repositories/logRepository"
 	"lingcard-go/repositories/postRepository"
 	"lingcard-go/repositories/reactionRepository"
 	"lingcard-go/repositories/ruleRepository"
 	"lingcard-go/repositories/suggestionRepository"
 	"lingcard-go/repositories/tokenRepository"
 	"lingcard-go/repositories/userRepository"
-	"lingcard-go/repositories/voiceRepository"
-	"lingcard-go/repositories/voteOptionRepository"
-	"lingcard-go/repositories/voteRepository"
 	"lingcard-go/repositories/wordRepository"
 	"lingcard-go/repositories/wordTranslationRepository"
 	"lingcard-go/services/authService"
@@ -47,8 +43,6 @@ import (
 	"lingcard-go/services/ruleService"
 	"lingcard-go/services/suggestionService"
 	"lingcard-go/services/userService"
-	"lingcard-go/services/voteService"
-	"lingcard-go/services/wordTranslationService"
 	"log"
 	"net/http"
 )
@@ -61,16 +55,10 @@ func main() {
 	db := database.New()
 	dbConnect := db.Connect()
 
-	authMid := authMiddleware.New(dbConnect)
-	corsMid := corsMiddleware.New()
-
 	userRepo := userRepository.New(dbConnect)
 	tokenRepo := tokenRepository.New(dbConnect)
 	langRepo := languageRepository.New(dbConnect)
 	availableLangRepo := availableLanguageRepository.New(dbConnect)
-	voteRepo := voteRepository.New(dbConnect)
-	voiceRepo := voiceRepository.New(dbConnect)
-	voteOptionRepo := voteOptionRepository.New(dbConnect)
 	wordTranslationRepo := wordTranslationRepository.New(dbConnect)
 	suggestionRepo := suggestionRepository.New(dbConnect)
 	postRepo := postRepository.New(dbConnect)
@@ -82,11 +70,10 @@ func main() {
 	bookRepo := bookRepository.New(dbConnect)
 	chapterRepo := chapterRepository.New(dbConnect)
 	ruleRepo := ruleRepository.New(dbConnect)
+	logRepo := logRepository.New(dbConnect)
 
 	authSer := authService.New(userRepo, tokenRepo)
 	langSer := languageService.New(langRepo, availableLangRepo)
-	voteSer := voteService.New(voteRepo, voiceRepo, voteOptionRepo)
-	wordTransSer := wordTranslationService.New(wordTranslationRepo, wordRepo)
 	suggestionSer := suggestionService.New(suggestionRepo)
 	postSer := postService.New(postRepo, langRepo, reactionRepo, commentRepo, userRepo)
 	reactionSer := reactionService.New(reactionRepo, postRepo)
@@ -97,25 +84,25 @@ func main() {
 
 	authHand := authHandler.New(authSer)
 	langHand := languageHandler.New(langSer)
-	voteHand := voteHandler.New(voteSer)
-	dictionaryHand := dictionaryHandler.New(wordTransSer)
 	suggestionHand := suggestionHandler.New(suggestionSer)
 	postHand := postHandler.New(postSer)
 	reactionHand := reactionHandler.New(reactionSer)
 	profileHand := profileHandler.New(userSer, courseSer)
 	progressHand := progressHandler.New(courseSer)
 	trainingHand := trainingHandler.New(courseSer)
-	wordHand := wordHandler.New()
 	bookHand := bookHandler.New(bookSer)
 	ruleHand := ruleHandler.New(ruleSer)
+
+	authMid := authMiddleware.New(dbConnect)
+	corsMid := corsMiddleware.New()
+	logMid := logMiddleware.New(logRepo)
 
 	router := chi.NewRouter()
 	router.Use(middleware.Logger)
 
-	log.Println("Приложение запущено!")
-
 	router.Route("/api", func(r chi.Router) {
 		r.Use(corsMid.Handle)
+		r.Use(logMid.Handle)
 		r.Post("/login", authHand.Login)
 
 		r.Post("/refresh", authHand.Refresh)
@@ -127,7 +114,6 @@ func main() {
 		r.Get("/map-languages", langHand.GetLanguageMap)
 		r.Get("/posts/{code}", postHand.GetPostsByCode)
 		r.Get("/posts", postHand.GetPostsByCode)
-		r.Get("/packages/{code}", wordHand.DownloadPackage)
 
 		r.Get("/books", bookHand.GetAllBooks)
 		r.Get("/books/{id}", bookHand.GetOneBook)
@@ -146,12 +132,6 @@ func main() {
 			r.Post("/logout", authHand.Logout)
 
 			r.Get("/rules", ruleHand.GetAllRules)
-
-			r.Get("/votes", voteHand.GetAllVotes)
-			r.Get("/votes/{id}", voteHand.GetOne)
-			r.Post("/voices/{voteOptionId}", voteHand.Vote)
-			r.Post("/cancel-voices/{voteOptionId}", voteHand.CancelVote)
-			r.Get("/dictionary/{baseLanguageId}/language/{targetLanguageId}", dictionaryHand.Translate)
 			r.Post("/suggestions", suggestionHand.Create)
 
 			r.Get("/teachable", trainingHand.Teachable)
@@ -177,6 +157,6 @@ func main() {
 			log.Fatal("ListenAndServe: ", err)
 		}
 	}()
-
+	log.Println("Приложение запущено!!!")
 	http.ListenAndServe(":8080", router)
 }
