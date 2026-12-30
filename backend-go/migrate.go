@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -41,6 +42,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	sort.Slice(entries, func(i, j int) bool {
+		return entries[i].Name() < entries[j].Name()
+	})
+
 	for _, entry := range entries {
 		if entry.IsDir() || filepath.Ext(entry.Name()) != ".sql" {
 			continue
@@ -49,19 +54,42 @@ func main() {
 		name := entry.Name()
 		path := filepath.Join("migrations", name)
 
-		var m migration
-		if entry.Name() != "init.sql" {
-			err := dbConnect.Raw("SELECT * FROM public.migrations WHERE migration = ?", name).Scan(&m).Error
+		alreadyApplied := false
+		if name != "init.sql" {
+			var m migration
+			err := dbConnect.Raw(
+				"SELECT * FROM public.migrations WHERE migration = ?", name,
+			).Scan(&m).Error
 			if err != nil {
 				log.Fatalf("Ошибка проверки миграции %s: %v", name, err)
 			}
-
-			// Миграция уже применена
-			if m.ID != 0 {
-				log.Printf("Пропуск (уже применена): %s", name)
-				continue
+			alreadyApplied = m.ID != 0
+		} else {
+			var exists bool
+			err := dbConnect.Raw(
+				"SELECT EXISTS (SELECT 1 FROM information_schema.tables " +
+					"WHERE table_schema = 'public' AND table_name = 'migrations')",
+			).Scan(&exists).Error
+			if err != nil {
+				log.Fatalf("Ошибка проверки таблицы migrations: %v", err)
+			}
+			if exists {
+				var m migration
+				err := dbConnect.Raw(
+					"SELECT * FROM public.migrations WHERE migration = ?", name,
+				).Scan(&m).Error
+				if err != nil {
+					log.Fatalf("Ошибка проверки миграции %s: %v", name, err)
+				}
+				alreadyApplied = m.ID != 0
 			}
 		}
+
+		if alreadyApplied {
+			log.Printf("Пропуск (уже применена): %s", name)
+			continue
+		}
+
 		content, err := os.ReadFile(path)
 		if err != nil {
 			log.Fatalf("Не удалось прочитать файл %s: %v", name, err)
@@ -77,7 +105,9 @@ func main() {
 			}
 		}
 
-		if err := dbConnect.Exec("INSERT INTO public.migrations (migration, batch) VALUES (?, 1)", name).Error; err != nil {
+		if err := dbConnect.Exec(
+			"INSERT INTO public.migrations (migration, batch) VALUES (?, 1)", name,
+		).Error; err != nil {
 			log.Fatalf("Не удалось записать миграцию %s в журнал: %v", name, err)
 		}
 		fmt.Printf("Миграция применена: %s\n", name)
