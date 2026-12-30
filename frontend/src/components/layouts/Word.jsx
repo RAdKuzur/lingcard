@@ -1,57 +1,79 @@
-import {del} from "../../plugins/request.js";
-import {apiClearWordProgress} from "../../plugins/apiRoutes.js";
-import {useState} from "react";
-import {getText, lang} from "../../lang/lang.js";
+import { del } from "../../plugins/request.js";
+import { apiClearWordProgress } from "../../plugins/apiRoutes.js";
+import { useState } from "react";
+import { getText, lang } from "../../lang/lang.js";
 import Bin from "../svg/Bin.jsx";
 
-export default function Word({ word, translation, level = null, repeat = null , progressId = null, activeTab = 1, transcription = ''}) {
-    const [isHidden, setHidden] = useState(false)
-    async function handleProgress(id) {
-        const response = await del(
-            apiClearWordProgress(id),
-            null,
-            {withCredentials: true}
-        );
-        setHidden(true)
+export default function Word({
+                                 word,
+                                 translation,
+                                 level = null,
+                                 repeat = null,
+                                 progressId = null,
+                                 activeTab = 1,
+                                 transcription = "",
+                             }) {
+    const [isHidden, setHidden] = useState(false);
+    const [isDeleting, setDeleting] = useState(false);
 
+    async function handleProgress(id) {
+        setDeleting(true);
+        await del(apiClearWordProgress(id), null, { withCredentials: true });
+        setHidden(true);
     }
-    function setLevelColor(level){
+
+    function setLevelColor(level) {
         switch (level) {
-            case 'Начальный':
-                return 'bg-green-500 hover:bg-green-600 text-white';
-            case 'Базовый':
-                return 'bg-lime-500 hover:bg-lime-600 text-white';
-            case 'Средний':
-                return 'bg-yellow-500 hover:bg-yellow-600 text-white';
-            case 'Выше среднего':
-                return 'bg-orange-500 hover:bg-orange-600 text-white';
-            case 'Продвинутый':
-                return 'bg-red-400 hover:bg-red-500 text-white';
-            case 'Профессиональный':
-                return 'bg-red-600 hover:bg-red-700 text-white';
-            default:
-                return 'bg-gray-500 hover:bg-gray-600 text-white';
+            case "Начальный": return "bg-green-500";
+            case "Базовый": return "bg-lime-500";
+            case "Средний": return "bg-yellow-500";
+            case "Выше среднего": return "bg-orange-500";
+            case "Продвинутый": return "bg-red-400";
+            case "Профессиональный": return "bg-red-600";
+            default: return "bg-gray-400";
         }
     }
+
     return (
         <div
-            className={`flex items-center gap-4 w-full px-5 py-3 bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all duration-200 ${isHidden ? 'hidden' : ''}`}>
-            <div className="flex-1 min-w-0">
-                <div className="font-semibold text-slate-800 truncate">{word}</div>
-                {transcription === null || transcription === '' ? '' : (<div className="text-slate-500 text-sm truncate">[{transcription}]</div>)}
-                <div className="text-slate-500 text-sm truncate">{translation}</div>
+            className={`group flex items-center gap-4 px-5 py-3
+                hover:bg-slate-50/80 transition-colors duration-150
+                ${isHidden ? "hidden" : ""}`}
+        >
+            <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-x-4 gap-y-0.5 items-baseline">
+                <div className="flex items-baseline gap-2 min-w-0">
+                    <span className="font-semibold text-slate-800 truncate">{word}</span>
+                    {transcription && (
+                        <span className="text-xs text-slate-400 font-normal truncate shrink-0">
+                            [{transcription}]
+                        </span>
+                    )}
+                </div>
+                <span className="text-sm text-slate-500 truncate">{translation}</span>
             </div>
+
             <div className="flex items-center gap-2 flex-shrink-0">
                 {level !== null && (
-                    <span className={`inline-flex items-center justify-center min-w-[28px] h-7 px-3 rounded-full text-xs font-semibold tracking-wide shadow-sm ring-1 ring-inset ring-black/5 ${setLevelColor(level)}`}>
-                        {repeat !== null ? repeat : <></>}
+                    <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600">
+                        <span className={`w-2 h-2 rounded-full ${setLevelColor(level)}`} />
+                        {repeat !== null && (
+                            <span className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-800 text-[10px] font-bold text-white">
+                                {repeat}
+                            </span>
+                        )}
                     </span>
                 )}
             </div>
-            <div className={`flex items-center gap-2 flex-shrink-0 ${activeTab !== 1 && progressId ? '' : 'hidden'}`}>
+
+            <div className={`flex items-center flex-shrink-0 ${activeTab !== 1 && progressId ? "" : "hidden"}`}>
                 <button
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-red-500 to-rose-500 text-white text-sm font-medium shadow-sm hover:shadow-md hover:scale-105 hover:from-red-600 hover:to-rose-600 active:scale-95 transition-all duration-200 cursor-pointer"
                     onClick={() => handleProgress(progressId)}
+                    disabled={isDeleting}
+                    className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-400
+                        opacity-0 group-hover:opacity-100 focus:opacity-100
+                        hover:text-red-600 hover:bg-red-50
+                        active:scale-90 transition-all duration-150
+                        disabled:opacity-40 disabled:cursor-wait"
                 >
                     <Bin/>
                 </button>
