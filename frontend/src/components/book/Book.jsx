@@ -45,7 +45,7 @@ export default function Book() {
                         <div className={"flex justify-between items-center mb-3"}>
                             <div className="flex items-center gap-4">
                                 <ButtonBack/>
-                                <h1 className="text-2xl font-bold text-slate-800">{title + ' ' + '(' + year + ')'}</h1>
+                                <h1 className="text-2xl font-bold text-slate-800">{title + ' ' + (year !== 0 ? '(' + year + ')' : "")}</h1>
                             </div>
                             <div className={'flex items-center gap-4 justify-between'}>
                             </div>

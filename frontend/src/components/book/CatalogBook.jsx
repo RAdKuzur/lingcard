@@ -70,7 +70,7 @@ export default function CatalogBook() {
                                         <div className="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
                                             <div className="flex items-center gap-2">
                                                 <span className="text-sm text-slate-600 font-medium">
-                                                    {e.year}
+                                                    {e.year !== 0 ? e.year : <></>}
                                                 </span>
                                             </div>
                                         </div>
