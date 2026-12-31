@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"lingcard-go/helpers/database"
 	"log"
@@ -62,7 +63,7 @@ func processBook(db *gorm.DB, bookPath string) error {
 	if err := json.Unmarshal(data, &book); err != nil {
 		return err
 	}
-	
+
 	var chapters []chapterJSON
 	if len(book.Chapters) > 0 {
 		var chaptersStr string
@@ -103,11 +104,19 @@ func processBook(db *gorm.DB, bookPath string) error {
 		}
 
 		var bookID int64
-		if err := tx.Raw(`
-			INSERT INTO books (author_id, language_id, title, year, translate_language_id)
-			VALUES (?, ?, ?, ?, ?) RETURNING id
-		`, authorID, langID, book.Title, book.Year, translateLangID).Scan(&bookID).Error; err != nil {
+		err := tx.Raw(`SELECT id FROM books WHERE title = ? LIMIT 1`, book.Title).Scan(&bookID).Error
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 			return err
+		}
+
+		if bookID == 0 {
+			err = tx.Raw(`
+				INSERT INTO books (author_id, language_id, title, year, translate_language_id)
+				VALUES (?, ?, ?, ?, ?) RETURNING id
+    		`, authorID, langID, book.Title, book.Year, translateLangID).Scan(&bookID).Error
+			if err != nil {
+				return err
+			}
 		}
 
 		if len(chapters) > 0 {

@@ -25,24 +25,11 @@ func upInitBookDataset(db *gorm.DB) error {
 
 	binPath := filepath.Join(root, "uploadBook.exe")
 	if _, err := os.Stat(binPath); os.IsNotExist(err) {
-		return runTransformBooksWithGoRun(root, "abai_kara_sozder")
+		return RunTransformBooksWithGoRun(root, "abai/abai_kara_sozder")
 	}
 
-	log.Printf("Запуск: uploadBook --name=abai_kara_sozder")
-	cmd := exec.Command(binPath, "--name=abai_kara_sozder")
-	cmd.Dir = root
-
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		log.Printf("Ошибка: %v\n%s", err, string(out))
-		return err
-	}
-	log.Printf("%s", string(out))
-	return nil
-}
-
-func runTransformBooksWithGoRun(root, name string) error {
-	cmd := exec.Command("go", "run", "commands/uploadBook.go", "--name="+name)
+	log.Printf("Запуск: uploadBook --name=abai/abai_kara_sozder")
+	cmd := exec.Command(binPath, "--name=abai/abai_kara_sozder")
 	cmd.Dir = root
 
 	out, err := cmd.CombinedOutput()

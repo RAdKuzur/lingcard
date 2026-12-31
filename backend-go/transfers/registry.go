@@ -129,3 +129,16 @@ func runTransformPairsWithGoRun(root string, pairs [][2]string) error {
 func errLangNotFound(code string) error {
 	return &langNotFoundError{code: code}
 }
+
+func RunTransformBooksWithGoRun(root, name string) error {
+	cmd := exec.Command("go", "run", "commands/uploadBook.go", "--name="+name)
+	cmd.Dir = root
+
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		log.Printf("Ошибка: %v\n%s", err, string(out))
+		return err
+	}
+	log.Printf("%s", string(out))
+	return nil
+}
